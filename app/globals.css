@@ -1,0 +1,278 @@
+:root {
+  --ink: #1c2321;
+  --paper: #f6f4ee;
+  --panel: #ffffff;
+  --line: #dcd6c8;
+  --accent-1: #3a6b5c;
+  --accent-1-soft: #e3ede8;
+  --accent-2: #b5542a;
+  --accent-2-soft: #f3e2d7;
+  --accent-3: #2f5d8a;
+  --accent-3-soft: #dfe8f1;
+  --muted: #6b675d;
+  --plus: #2f7a4d;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #ece8df;
+    --paper: #171a18;
+    --panel: #20241f;
+    --line: #343a34;
+    --accent-1: #7fbfa4;
+    --accent-1-soft: #1e2e27;
+    --accent-2: #e3905e;
+    --accent-2-soft: #2e231a;
+    --accent-3: #7fa9d6;
+    --accent-3-soft: #1c2630;
+    --muted: #9b978b;
+    --plus: #6fca8f;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Iowan Old Style", "Georgia", serif;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px 20px 64px;
+}
+
+header {
+  margin-bottom: 22px;
+}
+
+header h1 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  margin: 0 0 6px;
+}
+
+header p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.97rem;
+  max-width: 66ch;
+  line-height: 1.5;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 860px) {
+  .groups {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 18px 16px;
+}
+
+.card h2 {
+  font-size: 1.05rem;
+  margin: 0 0 2px;
+}
+
+.card .sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 12px;
+}
+
+.g1 {
+  border-top: 4px solid var(--accent-1);
+}
+.g2 {
+  border-top: 4px solid var(--accent-2);
+}
+.g3 {
+  border-top: 4px solid var(--accent-3);
+}
+
+.add-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.add-field label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  flex: 1;
+}
+
+.add-field input {
+  width: 90px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+
+.add-field input:focus {
+  outline: 2px solid var(--accent-1);
+  outline-offset: 1px;
+}
+
+.offices {
+  max-height: 230px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+th,
+td {
+  padding: 5px 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+
+td.current-col input {
+  width: 64px;
+  text-align: center;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.83rem;
+  padding: 3px 2px;
+}
+
+td.current-col input:focus {
+  outline: none;
+  border-color: var(--accent-1);
+  background: var(--paper);
+}
+
+td.add-col {
+  color: var(--plus);
+  font-weight: 700;
+}
+
+td.new-col {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.9rem;
+}
+
+.stat-row:last-of-type {
+  border-bottom: none;
+}
+
+.stat-row .label {
+  color: var(--muted);
+}
+
+.stat-row .value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.apply-row {
+  margin-top: 12px;
+}
+
+button {
+  font-family: inherit;
+  font-size: 0.86rem;
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+.grand-total {
+  margin-top: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.grand-total .item {
+  min-width: 140px;
+}
+
+.grand-total .item .k {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.grand-total .item .v {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+footer {
+  margin-top: 26px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: center;
+}
