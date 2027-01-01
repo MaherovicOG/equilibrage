@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Répartition équilibrée par groupe</title>
+<meta name="claude:search" content="A staffing-distribution calculator. The person enters a separate number of people to add for each of three office groups. Within each group, that number is worked out per individual office so every office in that group ends up at the same level, with no office ever losing people. Shows the per-office additions, each group's total before and after, and a grand total. Resembles a workload or headcount leveling tool.">
+<style>
+  :root{
+    --ink:#1c2321;
+    --paper:#f6f4ee;
+    --panel:#ffffff;
+    --line:#dcd6c8;
+    --accent-1:#3a6b5c;
+    --accent-1-soft:#e3ede8;
+    --accent-2:#b5542a;
+    --accent-2-soft:#f3e2d7;
+    --accent-3:#2f5d8a;
+    --accent-3-soft:#dfe8f1;
+    --muted:#6b675d;
+    --plus:#2f7a4d;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#ece8df; --paper:#171a18; --panel:#20241f; --line:#343a34;
+      --accent-1:#7fbfa4; --accent-1-soft:#1e2e27;
+      --accent-2:#e3905e; --accent-2-soft:#2e231a;
+      --accent-3:#7fa9d6; --accent-3-soft:#1c2630;
+      --muted:#9b978b; --plus:#6fca8f;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#ece8df; --paper:#171a18; --panel:#20241f; --line:#343a34;
+    --accent-1:#7fbfa4; --accent-1-soft:#1e2e27;
+    --accent-2:#e3905e; --accent-2-soft:#2e231a;
+    --accent-3:#7fa9d6; --accent-3-soft:#1c2630;
+    --muted:#9b978b; --plus:#6fca8f;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Iowan Old Style","Georgia",serif;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper);}
+  h1,h2,h3{font-family:"Iowan Old Style","Georgia",serif;font-weight:600;letter-spacing:.01em;}
+  .wrap{max-width:1100px;margin:0 auto;padding:36px 20px 64px;}
+  header{margin-bottom:22px;}
+  header h1{font-size:clamp(1.5rem,3vw,2.1rem);margin:0 0 6px;}
+  header p{color:var(--muted);margin:0;font-size:.97rem;max-width:66ch;line-height:1.5;}
+
+  .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  @media (max-width:860px){.groups{grid-template-columns:1fr;}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px;}
+  .card h2{font-size:1.05rem;margin:0 0 2px;}
+  .card .sub{color:var(--muted);font-size:.85rem;margin:0 0 12px;}
+  .g1{border-top:4px solid var(--accent-1);}
+  .g2{border-top:4px solid var(--accent-2);}
+  .g3{border-top:4px solid var(--accent-3);}
+
+  .add-field{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .add-field label{font-size:.85rem;color:var(--muted);flex:1;}
+  .add-field input{width:90px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font-family:inherit;font-variant-numeric:tabular-nums;font-size:1rem;}
+  .add-field input:focus{outline:2px solid var(--accent-1);outline-offset:1px;}
+
+  .offices{max-height:230px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;margin-bottom:12px;}
+  table{width:100%;border-collapse:collapse;font-size:.83rem;}
+  th,td{padding:5px 6px;text-align:center;font-variant-numeric:tabular-nums;}
+  thead th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);}
+  tbody td[contenteditable="true"]{cursor:text;}
+  tbody td[contenteditable="true"]:focus{outline:2px solid var(--accent-1);outline-offset:-2px;}
+  td.add-col{color:var(--plus);font-weight:700;}
+  td.new-col{color:var(--ink);font-weight:600;}
+
+  .stat-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.9rem;}
+  .stat-row:last-of-type{border-bottom:none;}
+  .stat-row .label{color:var(--muted);}
+  .stat-row .value{font-variant-numeric:tabular-nums;font-weight:600;}
+
+  .apply-row{margin-top:12px;}
+  button{font-family:inherit;font-size:.86rem;padding:8px 13px;border-radius:7px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;}
+  button:hover{opacity:.85;}
+
+  .grand-total{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:24px;}
+  .grand-total .item{min-width:140px;}
+  .grand-total .item .k{color:var(--muted);font-size:.85rem;}
+  .grand-total .item .v{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums;}
+
+  footer{margin-top:26px;color:var(--muted);font-size:.78rem;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Répartition équilibrée par groupe</h1>
+    <p>Entrez le nombre de personnes à ajouter pour chaque groupe, séparément. Ce nombre est réparti bureau par bureau, à l'intérieur de ce même groupe, pour que tous ses bureaux arrivent au même niveau — toujours en ajoutant, jamais en retirant.</p>
+  </header>
+
+  <div class="groups" id="groups"></div>
+
+  <div class="grand-total" id="grandTotal"></div>
+
+  <footer>Modifiez une capacité directement dans un tableau pour la corriger — tout se recalcule aussitôt. « Appliquer » inscrit les nouvelles valeurs dans le tableau du groupe.</footer>
+</div>
+
+<script>
+const GROUPS = [
+  { key:"g1", label:"Groupe 1", className:"g1",
+    start:70, values:[495,498,500,502,496,505,509,492,486,483,495,488,492,497,485] },
+  { key:"g2", label:"Groupe 2", className:"g2",
+    start:85, values:[504,481,501,498,503,494,516,479] },
+  { key:"g3", label:"Groupe 3", className:"g3",
+    start:93, values:[522,500,510,508] },
+];
+
+function sum(arr){ return arr.reduce((a,b)=>a+b,0); }
+
+// Water-fill: add `budget` (non-negative int) across `values` so they end as level as
+// possible, additions are always >= 0, and the additions sum to exactly `budget`.
+function waterFill(values, budget){
+  const n = values.length;
+  if (n === 0) return [];
+  const idx = values.map((v,i)=>i).sort((a,b)=>values[a]-values[b]);
+  const levels = idx.map(i=>values[i]);
+  let remaining = Math.max(0, Math.round(budget));
+  let i = 0;
+  while (i < n && remaining > 0){
+    let j = i;
+    while (j+1 < n && levels[j+1] === levels[i]) j++;
+    const groupSize = j-i+1;
+    if (j+1 < n){
+      const gap = levels[j+1] - levels[i];
+      const cost = gap * groupSize;
+      if (remaining >= cost){
+        remaining -= cost;
+        for (let k=i;k<=j;k++) levels[k] = levels[j+1];
+      } else {
+        const per = Math.floor(remaining / groupSize);
+        let extra = remaining % groupSize;
+        for (let k=i;k<=j;k++){
+          levels[k]+=per;
+          if (extra>0){ levels[k]+=1; extra--; }
+        }
+        remaining = 0;
+      }
+    } else {
+      const per = Math.floor(remaining / groupSize);
+      let extra = remaining % groupSize;
+      for (let k=i;k<n;k++){
+        levels[k]+=per;
+        if (extra>0){ levels[k]+=1; extra--; }
+      }
+      remaining = 0;
+    }
+  }
+  const additions = new Array(n);
+  for (let pos=0; pos<n; pos++){
+    additions[idx[pos]] = levels[pos] - values[idx[pos]];
+  }
+  return additions;
+}
+
+const groupsEl = document.getElementById("groups");
+const grandTotalEl = document.getElementById("grandTotal");
+
+function render(){
+  groupsEl.innerHTML = "";
+  GROUPS.forEach(g=>{
+    const card = document.createElement("div");
+    card.className = "card " + g.className;
+    card.innerHTML = `
+      <h2>${g.label}</h2>
+      <p class="sub">Bureaux ${g.start}–${g.start + g.values.length - 1} · ${g.values.length} bureaux</p>
+      <div class="add-field">
+        <label for="add-${g.key}">Nombre à ajouter à ce groupe</label>
+        <input type="number" id="add-${g.key}" data-group="${g.key}" value="0" step="1" min="0">
+      </div>
+      <div class="offices">
+        <table>
+          <thead><tr><th>Bureau</th><th>Actuel</th><th>À ajouter</th><th>Nouveau</th></tr></thead>
+          <tbody data-body="${g.key}"></tbody>
+        </table>
+      </div>
+      <div class="stat-row"><span class="label">Total actuel</span><span class="value" data-sum="${g.key}"></span></div>
+      <div class="stat-row"><span class="label">Total après ajout</span><span class="value" data-newsum="${g.key}"></span></div>
+      <div class="apply-row"><button data-apply="${g.key}">Appliquer dans ce tableau</button></div>
+    `;
+    groupsEl.appendChild(card);
+  });
+
+  document.querySelectorAll(".add-field input").forEach(inp=>{
+    inp.addEventListener("input", updateAll);
+  });
+  document.querySelectorAll("[data-apply]").forEach(btn=>{
+    btn.addEventListener("click", ()=>applyGroup(btn.dataset.apply));
+  });
+
+  updateAll();
+}
+
+function currentAdditions(){
+  const additions = {};
+  const adds = {};
+  GROUPS.forEach(g=>{
+    const n = Math.max(0, parseInt(document.getElementById("add-"+g.key).value) || 0);
+    adds[g.key] = n;
+    additions[g.key] = waterFill(g.values, n);
+  });
+  return { additions, adds };
+}
+
+function applyGroup(key){
+  const g = GROUPS.find(x=>x.key===key);
+  const { additions } = currentAdditions();
+  g.values = g.values.map((v,i)=> v + additions[key][i]);
+  document.getElementById("add-"+key).value = 0;
+  updateAll();
+}
+
+function updateAll(){
+  const { additions, adds } = currentAdditions();
+  let grandBefore = 0, grandAfter = 0, grandAdded = 0;
+
+  GROUPS.forEach(g=>{
+    const add = additions[g.key];
+    const before = sum(g.values);
+    const after = before + sum(add);
+    grandBefore += before;
+    grandAfter += after;
+    grandAdded += adds[g.key];
+
+    document.querySelector(`[data-sum="${g.key}"]`).textContent = before;
+    document.querySelector(`[data-newsum="${g.key}"]`).textContent = after;
+
+    const body = document.querySelector(`[data-body="${g.key}"]`);
+    body.innerHTML = g.values.map((v,idx)=>{
+      const a = add[idx];
+      return `<tr>
+        <td>${g.start+idx}</td>
+        <td contenteditable="true" data-idx="${idx}" data-group="${g.key}">${v}</td>
+        <td class="add-col">${a>0 ? "+"+a : "0"}</td>
+        <td class="new-col">${v+a}</td>
+      </tr>`;
+    }).join("");
+  });
+
+  document.querySelectorAll("td[contenteditable]").forEach(td=>{
+    td.addEventListener("blur", ()=>{
+      const g = GROUPS.find(x=>x.key===td.dataset.group);
+      const idx = +td.dataset.idx;
+      const n = parseFloat(td.textContent.replace(",", "."));
+      g.values[idx] = isNaN(n) ? 0 : n;
+      updateAll();
+    });
+  });
+
+  grandTotalEl.innerHTML = `
+    <div class="item"><div class="k">Total actuel (3 groupes)</div><div class="v">${grandBefore}</div></div>
+    <div class="item"><div class="k">Personnes ajoutées</div><div class="v">+${grandAdded}</div></div>
+    <div class="item"><div class="k">Total après répartition</div><div class="v">${grandAfter}</div></div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
